@@ -290,10 +290,12 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
         verbose(f"{list_type} {obj_edata2}")
 
         # Filter MPC list
-        keys2_filtered = [ k for k in keys2 if object_filter(k, obj_edata2.get(k)) ]
+        # keys2_filtered = [ k for k in keys2 if object_filter(k, obj_edata2.get(k)) ]
 
         # Intersection 1 & 2: observable objects also in MPC list
-        keys_selected = sorted(keys1 & keys2_filtered)
+        # keys_selected = sorted(keys1 & keys2_filtered)
+        keys_selected = sorted(keys1 & keys2)
+
         # Build new dict
         obj_edata = EphemDataDict()
         for k in keys_selected:
@@ -311,6 +313,8 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
         verbose("------------------------------------------------------------")
 
     return EphemDataList.from_dict(obj_edata)
+
+
 
 # Monkey patching EphemDataList
 EphemDataList.from_sbwobs = edata_list_from_sbwobs
