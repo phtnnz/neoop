@@ -106,7 +106,7 @@ class WObsData:
 
     def __str__(self) -> str:
         if self.last_obs:
-            return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}  {str(self.last_obs.iso):10.10s}"
+            return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}     {str(self.last_obs.iso):10.10s}"
         else:
             return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}"
 
@@ -156,7 +156,7 @@ class EphemData:
         wobs = self.wobs
         dlx = self.dlx
         if dlx:
-            return f"{wobs.type.upper():5s}  {wobs.designation:11s} {wobs.rise_time:6s} {wobs.transit_time:6s} {wobs.set_time:6s}  {float(wobs.vmag.value):4.1f}  {dlx.uncertainty}  {str(dlx.last_obs):10.10s}"
+            return f"{wobs.type.upper():5s}  {wobs.designation:12s} {wobs.rise_time:6s} {wobs.transit_time:6s} {wobs.set_time:6s}  {float(wobs.vmag.value):4.1f}  {dlx.uncertainty}  {str(dlx.last_obs):10.10s}"
         else:
             return str(wobs)
 

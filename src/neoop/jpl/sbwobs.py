@@ -269,12 +269,6 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
         for k in keys_selected:
             obj_edata[k] = obj_edata1.get(k)
 
-        verbose("----------------------------------------------------------")
-        verbose("Type   Designation  Rise   Trans  Set     Vmag  Last Obs")
-        verbose("----------------------------------------------------------")
-        for key, edata in obj_edata.items():
-            verbose(edata)
-        verbose("----------------------------------------------------------")
     else:
         # Asteroids
         if list_type == "LASTOBS":
@@ -305,12 +299,12 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
             obj_edata[k] = edata
         verbose(f"WOBS & {list_type} {obj_edata}")
 
-        verbose("------------------------------------------------------------")
-        verbose("Type   Designation Rise   Trans  Set     Vmag  U  Last Obs")
-        verbose("------------------------------------------------------------")
-        for key in keys_selected:
-            verbose(obj_edata.get(key))
-        verbose("------------------------------------------------------------")
+    verbose("-------------------------------------------------------------")
+    verbose("Type   Designation  Rise   Trans  Set     Vmag  U  Last Obs")
+    verbose("-------------------------------------------------------------")
+    for key, edata in obj_edata.items():
+        verbose(edata)
+    verbose("-------------------------------------------------------------")
 
     return EphemDataList.from_dict(obj_edata)
 
