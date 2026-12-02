@@ -398,7 +398,8 @@ def main():
 
     # Objects from SBWOBS
     if args.sbwobs:
-        edata_list.extend( EphemDataList.from_sbwobs(local) )
+        ##FIXME: make list_type="DLU" and get_lastobs=True config options
+        edata_list.extend( EphemDataList.from_sbwobs(local, "DLU", True) )
 
     # Objects from file / command line
     type = "-"
