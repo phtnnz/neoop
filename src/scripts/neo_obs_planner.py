@@ -398,8 +398,10 @@ def main():
 
     # Objects from SBWOBS
     if args.sbwobs:
-        ##FIXME: make list_type="DLU" and get_lastobs=True config options
-        edata_list.extend( EphemDataList.from_sbwobs(local, "DLU", True) )
+        customize_list = config.customize_list
+        get_lastobs    = config.get_lastobs
+        ic(customize_list, get_lastobs)
+        edata_list.extend( EphemDataList.from_sbwobs(local, customize_list, get_lastobs=get_lastobs) )
 
     # Objects from file / command line
     type = "-"
@@ -414,7 +416,7 @@ def main():
         edata_list = edata_list.extend_objects(objects)
 
     if not edata_list:
-        error("no objects from file or command line")
+        error("no objects from query, file or command line")
     
     ic(edata_list)
 

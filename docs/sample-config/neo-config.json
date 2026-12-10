@@ -39,9 +39,7 @@
 
     "##2": "Config for JPL What's Observable? (sbwobs)",
     "sbwobs_url":   "https://ssd-api.jpl.nasa.gov/sbwobs.api",
-
     "output_sort":  "vmag",
-
     "sb_ns":        "u",
     "sb_kind":      "a",
     "sb_group":     "neo",
@@ -50,8 +48,10 @@
     "lastobs_url":      "https://www.minorplanetcenter.net/iau/NEO/LastObsNEO.txt",
     "customize_page":   "https://www.minorplanetcenter.net/iau/lists/Customize.html",
     "customize_url":    "https://cgi.minorplanetcenter.net/cgi-bin/customize.cgi",
-
-    "##3a": "Automatically calculated from location in neo-obs-planner and sbwobs",
+    "customize_list":   "DLU",
+    "get_lastobs":      true,
+    
+    "##3a": "Defaults, automatically calculated from location in neo-obs-planner and sbwobs",
     "min_dec":      -90,
     "max_dec":      40,
 
