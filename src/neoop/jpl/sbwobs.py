@@ -260,11 +260,8 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU",
 
         # Filter list
         keys_selected = sorted( [ k for k in keys1 if object_filter(k, obj_edata1.get(k)) ] )
-
         # Build new dict
-        obj_edata = dict()
-        for k in keys_selected:
-            obj_edata[k] = obj_edata1.get(k)
+        obj_edata = EphemDataDict( { k: obj_edata1.get(k) for k in keys_selected } )
 
     else:
         # Asteroids
@@ -294,7 +291,7 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU",
                 edata.dlx.last_obs = edata.wobs.last_obs
             if object_filter(k, edata):
                 obj_edata[k] = edata
-        verbose(f"WOBS & {list_type} {obj_edata}")
+        verbose(f"WOBS & filtered {list_type} {obj_edata}")
 
     verbose("-------------------------------------------------------------")
     verbose("Type   Designation  Rise   Trans  Set     Vmag  U  Last Obs")
