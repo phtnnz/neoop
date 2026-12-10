@@ -438,7 +438,7 @@ class EphemDataList(list):
 
 
     @classmethod
-    def from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU") -> Self:
+    def from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU", get_lastobs: bool=False) -> Self:
         ... # provided by import jpl.sbwobs
 
     @classmethod
