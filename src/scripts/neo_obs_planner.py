@@ -373,6 +373,7 @@ def main():
     if args.pha:
         config.sb_group = "pha"
     if args.comets:
+        args.sbwobs = True
         config.sb_kind = "c"
         config.sb_group = None
 
