@@ -208,6 +208,10 @@ class EphemData:
         mag = eph1.get_mag0()
         motion = eph1.get_max_motion()
 
+        # If there's already a .wobs.vmag, use this value
+        if self.wobs and self.wobs.vmag is not None:
+            mag = self.wobs.vmag
+
         # Copy to EphemData
         if self.wobs:
             self.type = self.wobs.type.upper()
