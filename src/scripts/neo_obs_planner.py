@@ -139,6 +139,13 @@ def obs_planner_1(edata_list: EphemDataList, local: LocalCircumstances) -> None:
             arc     = None
             last    = edata.dlx.last_obs
             notseen = (Time.now() - last).to(u.day)
+        elif edata.wobs:
+            score   = None
+            mag     = edata.mag
+            nobs    = None
+            arc     = None
+            last    = edata.wobs.last_obs
+            notseen = (Time.now() - last).to(u.day) if last is not None else None
         else:
             score   = None
             mag     = edata.mag
