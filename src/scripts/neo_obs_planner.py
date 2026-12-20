@@ -62,6 +62,7 @@ from astropy.time import Time
 import astropy.units as u
 from astropy.table import Row
 from astroquery.mpc import MPC
+import astropy.utils
 
 # Local modules
 from neoop.utils.verbose import verbose, warning, error, message
@@ -349,6 +350,11 @@ def main():
         verbose.enable()
 
     Options.find_orb = args.find_orb
+
+    # prevent Astropy from downloading IERS data
+    astropy.utils.iers.conf.auto_download = False
+    astropy.utils.iers.conf.auto_max_age = None
+    # astropy.utils.data.conf.allow_internet = False
 
     # override defaults from config
     if args.mag_limit:
