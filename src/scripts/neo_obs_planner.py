@@ -420,13 +420,12 @@ def main():
     if args.object:
         objects.extend(args.object)
     if objects:
-        edata_list = edata_list.extend_objects(objects)
+        edata_list.extend_objects(objects)
 
+    ic(edata_list, objects)
     if not edata_list:
         error("no objects from query, file or command line")
     
-    ic(edata_list)
-
     # Clear astroquery cache
     if args.clear:
         MPC.clear_cache()    
