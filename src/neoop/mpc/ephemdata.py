@@ -248,7 +248,7 @@ class EphemData:
 
 
 
-    def add_exposure(self) -> Self:
+    def add_exposure(self) -> None:
         obj = self.obj
         if not self.ephem:
             return
@@ -262,18 +262,18 @@ class EphemData:
 
 
 
-    def add_comet_prefix(self) -> Self:
+    def add_comet_prefix(self) -> None:
         if not self.wobs or self.type != "comet":
-            return None
+            return
         if self.wobs.full_name[1] == "/":
             # Comet full name contains X/ prefix
             self.obj = self.wobs.designation = f"{self.wobs.full_name[0]}/{self.obj}"
 
 
 
-    def add_last_obs(self) -> Self:
+    def add_last_obs(self) -> None:
         if not self.wobs:
-            return None
+            return
         obs = Obs.from_object(self.obj)
         self.wobs.last_obs = obs.get_last_obs()
         verbose(f"{self.obj}: last obs {self.wobs.last_obs.iso}")
@@ -308,11 +308,11 @@ class EphemDataList(list):
     def len(self) -> int:
         return len(self)
     
-    def extend_objects(self, objects: list[str]) -> Self:
+    def extend_objects(self, objects: list[str]) -> None:
         self.extend([ EphemData("-", obj) for obj in objects ])
 
     def sort_by_time(self) -> None:
-        return self.sort(key=lambda item: item.sort_time)
+        self.sort(key=lambda item: item.sort_time)
 
     def verbose_ephem(self) -> None:
         for edata in self:
