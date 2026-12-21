@@ -106,7 +106,7 @@ class WObsData:
 
     def __str__(self) -> str:
         if self.last_obs:
-            return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}  {str(self.last_obs.iso):10.10s}"
+            return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}     {str(self.last_obs.iso):10.10s}"
         else:
             return f"{self.type.upper()}  {self.designation:12s} {self.rise_time:6s} {self.transit_time:6s} {self.set_time:6s}  {self.vmag.value:4.1f}"
 
@@ -156,7 +156,7 @@ class EphemData:
         wobs = self.wobs
         dlx = self.dlx
         if dlx:
-            return f"{wobs.type.upper():5s}  {wobs.designation:11s} {wobs.rise_time:6s} {wobs.transit_time:6s} {wobs.set_time:6s}  {float(wobs.vmag.value):4.1f}  {dlx.uncertainty}  {str(dlx.last_obs):10.10s}"
+            return f"{wobs.type.upper():5s}  {wobs.designation:12s} {wobs.rise_time:6s} {wobs.transit_time:6s} {wobs.set_time:6s}  {float(wobs.vmag.value):4.1f}  {dlx.uncertainty}  {str(dlx.last_obs):10.10s}"
         else:
             return str(wobs)
 
@@ -208,6 +208,10 @@ class EphemData:
         mag = eph1.get_mag0()
         motion = eph1.get_max_motion()
 
+        # If there's already a .wobs.vmag, use this value
+        if self.wobs and self.wobs.vmag is not None:
+            mag = self.wobs.vmag
+
         # Copy to EphemData
         if self.wobs:
             self.type = self.wobs.type.upper()
@@ -248,7 +252,7 @@ class EphemData:
 
 
 
-    def add_exposure(self) -> Self:
+    def add_exposure(self) -> None:
         obj = self.obj
         if not self.ephem:
             return
@@ -262,18 +266,18 @@ class EphemData:
 
 
 
-    def add_comet_prefix(self) -> Self:
+    def add_comet_prefix(self) -> None:
         if not self.wobs or self.type != "comet":
-            return None
+            return
         if self.wobs.full_name[1] == "/":
             # Comet full name contains X/ prefix
             self.obj = self.wobs.designation = f"{self.wobs.full_name[0]}/{self.obj}"
 
 
 
-    def add_last_obs(self) -> Self:
+    def add_last_obs(self) -> None:
         if not self.wobs:
-            return None
+            return
         obs = Obs.from_object(self.obj)
         self.wobs.last_obs = obs.get_last_obs()
         verbose(f"{self.obj}: last obs {self.wobs.last_obs.iso}")
@@ -308,11 +312,11 @@ class EphemDataList(list):
     def len(self) -> int:
         return len(self)
     
-    def extend_objects(self, objects: list[str]) -> Self:
+    def extend_objects(self, objects: list[str]) -> None:
         self.extend([ EphemData("-", obj) for obj in objects ])
 
     def sort_by_time(self) -> None:
-        return self.sort(key=lambda item: item.sort_time)
+        self.sort(key=lambda item: item.sort_time)
 
     def verbose_ephem(self) -> None:
         for edata in self:
@@ -438,7 +442,7 @@ class EphemDataList(list):
 
 
     @classmethod
-    def from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU") -> Self:
+    def from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU", get_lastobs: bool=False) -> Self:
         ... # provided by import jpl.sbwobs
 
     @classmethod

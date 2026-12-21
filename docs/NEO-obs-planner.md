@@ -5,7 +5,7 @@
 ```
 usage: neo-obs-planner [-h] [-v] [--verbose-ephem] [-d] [-l LOCATION] [-f FILE] [-s START] [-e END] [-o OUTPUT] [-C] [-P] [--clear] [-M MAG_LIMIT]
                        [--neocp-mag-limit NEOCP_MAG_LIMIT] [--sbwobs-mag-limit SBWOBS_MAG_LIMIT] [-m MIN_ALT] [--neocp] [--sbwobs] [--asteroids] [--neo] [--pha]
-                       [--comets] [-p PREFIX] [--force FORCE] [--find-orb]
+                       [--comets] [-p PREFIX] [--force FORCE] [--skip SKIP] [--find-orb]
                        [object ...]
 
 NEOCP/NEO/comet observation planner
@@ -21,31 +21,32 @@ options:
   -l, --location LOCATION
                         coordinates, named location or MPC station code, default M49
   -f, --file FILE       read list of objects from file
-  -s, --start START     start time (UTC) (default naut. dusk)
-  -e, --end END         end time (UTC) (default naut. dawn)
-  -o, --output OUTPUT   write CSV to OUTPUT file
-  -C, --csv             use CSV output format
+  -s, --start START     start time (UTC) (default nautical dusk)
+  -e, --end END         end time (UTC) (default nautical dawn)
+  -o, --output OUTPUT   write CSV observation plan to OUTPUT file
+  -C, --csv             output CSV observation plan/exposure list
   -P, --plot            create altitude and sky plot with objects
   --clear               clear MPC cache
   -M, --mag-limit MAG_LIMIT
-                        override *mag_limits from config (see below)
+                        override *mag_limits from config (default see below)
   --neocp-mag-limit NEOCP_MAG_LIMIT
-                        override neocp_mag_limit from config (20.5)
+                        override neocp_mag_limit from config (default 20.5)
   --sbwobs-mag-limit SBWOBS_MAG_LIMIT
-                        override sbwobs_mag_limit from config (19.5)
+                        override sbwobs_mag_limit from config (default 19.5)
   -m, --min-alt MIN_ALT
-                        override min_alt/elev_min from config
-  --neocp               observable NEOCP objects
-  --sbwobs              observable objects from JPL WOBS service
+                        override min_alt from config (default 26)
+  --neocp               plan observable NEOCP objects
+  --sbwobs              plan observable objects from JPL WOBS service
   --asteroids           sbwobs: get asteroids default=a
   --neo                 sbwobs: get NEOs default=neo
   --pha                 sbwobs: get PHAs
   --comets              sbwobs: get comets (overrides asteroids options)
-  -p, --prefix PREFIX   prefix for planner data, default 20260907
+  -p, --prefix PREFIX   prefix for planner data, default 20261104
   --force FORCE         skip checks for FORCE objects, include in observation plan
+  --skip SKIP           don't observe SKIP objects, remove from observation plan
   --find-orb            compute ephemeris for mid exposure using find_orb
 
-Version 2.4 / 2026-09-01 / Martin Junius
+Version 2.5 / 2026-11-04 / Martin Junius
 ```
 
 Retrieve lists and ephemerides for upcoming night

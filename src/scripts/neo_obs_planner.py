@@ -42,8 +42,10 @@
 #       Use mid track exposure time, added to output
 # Version 2.4 / 2026-09-01
 #       Added --find-orb option
+# Version 2.5 / 2026-11-04
+#       Added --skip option
 
-VERSION     = "2.4 / 2026-09-01"
+VERSION     = "2.5 / 2026-11-04"
 AUTHOR      = "Martin Junius"
 NAME        = "neo-obs-planner"
 DESCRIPTION = "NEOCP/NEO/comet observation planner"
@@ -60,6 +62,7 @@ from astropy.time import Time
 import astropy.units as u
 from astropy.table import Row
 from astroquery.mpc import MPC
+import astropy.utils
 
 # Local modules
 from neoop.utils.verbose import verbose, warning, error, message
@@ -136,6 +139,13 @@ def obs_planner_1(edata_list: EphemDataList, local: LocalCircumstances) -> None:
             arc     = None
             last    = edata.dlx.last_obs
             notseen = (Time.now() - last).to(u.day)
+        elif edata.wobs:
+            score   = None
+            mag     = edata.mag
+            nobs    = None
+            arc     = None
+            last    = edata.wobs.last_obs
+            notseen = (Time.now() - last).to(u.day) if last is not None else None
         else:
             score   = None
             mag     = edata.mag
@@ -310,21 +320,21 @@ def main():
     arg.add_argument("-d", "--debug", action="store_true", help="more debug messages")
     arg.add_argument("-l", "--location", help=f"coordinates, named location or MPC station code, default {DEFAULT_LOCATION}")
     arg.add_argument("-f", "--file", help="read list of objects from file")
-    arg.add_argument("-s", "--start", help="start time (UTC) (default naut. dusk)")
-    arg.add_argument("-e", "--end", help="end time (UTC) (default naut. dawn)")
-    arg.add_argument("-o", "--output", help="write CSV to OUTPUT file")
-    arg.add_argument("-C", "--csv", action="store_true", help="use CSV output format")
+    arg.add_argument("-s", "--start", help="start time (UTC) (default nautical dusk)")
+    arg.add_argument("-e", "--end", help="end time (UTC) (default nautical dawn)")
+    arg.add_argument("-o", "--output", help="write CSV observation plan to OUTPUT file")
+    arg.add_argument("-C", "--csv", action="store_true", help="output CSV observation plan/exposure list")
     arg.add_argument("-P", "--plot", action="store_true", help="create altitude and sky plot with objects")
 
     arg.add_argument("--clear", action="store_true", help="clear MPC cache")
 
-    arg.add_argument("-M", "--mag-limit", type=float, help="override *mag_limits from config (see below)")
-    arg.add_argument("--neocp-mag-limit", type=float, help=f"override neocp_mag_limit from config ({config.neocp_mag_limit})")
-    arg.add_argument("--sbwobs-mag-limit", type=float, help=f"override sbwobs_mag_limit from config ({config.sbwobs_mag_limit})")
+    arg.add_argument("-M", "--mag-limit", type=float, help="override *mag_limits from config (default see below)")
+    arg.add_argument("--neocp-mag-limit", type=float, help=f"override neocp_mag_limit from config (default {config.neocp_mag_limit})")
+    arg.add_argument("--sbwobs-mag-limit", type=float, help=f"override sbwobs_mag_limit from config (default {config.sbwobs_mag_limit})")
 
-    arg.add_argument("-m", "--min-alt", type=float, help="override min_alt/elev_min from config")
-    arg.add_argument("--neocp", action="store_true", help="observable NEOCP objects")
-    arg.add_argument("--sbwobs", action="store_true", help="observable objects from JPL WOBS service")
+    arg.add_argument("-m", "--min-alt", type=float, help=f"override min_alt from config (default {config.min_alt})")
+    arg.add_argument("--neocp", action="store_true", help="plan observable NEOCP objects")
+    arg.add_argument("--sbwobs", action="store_true", help="plan observable objects from JPL WOBS service")
     arg.add_argument("--asteroids", action="store_true", help=f"sbwobs: get asteroids default={config.sb_kind}")
     arg.add_argument("--neo", action="store_true", help=f"sbwobs: get NEOs default={config.sb_group}")
     arg.add_argument("--pha", action="store_true", help=f"sbwobs: get PHAs")
@@ -332,6 +342,7 @@ def main():
  
     arg.add_argument("-p", "--prefix", help=f"prefix for planner data, default {neoop.neo.files.prefix}")
     arg.add_argument("--force", help=f"skip checks for FORCE objects, include in observation plan")
+    arg.add_argument("--skip", help=f"don't observe SKIP objects, remove from observation plan")
     arg.add_argument("--find-orb", action="store_true", help=f"compute ephemeris for mid exposure using find_orb")
 
     arg.add_argument("object", nargs="*", help="object name")
@@ -346,6 +357,11 @@ def main():
         verbose.enable()
 
     Options.find_orb = args.find_orb
+
+    # prevent Astropy from downloading IERS data
+    astropy.utils.iers.conf.auto_download = False
+    astropy.utils.iers.conf.auto_max_age = None
+    # astropy.utils.data.conf.allow_internet = False
 
     # override defaults from config
     if args.mag_limit:
@@ -364,6 +380,7 @@ def main():
     if args.pha:
         config.sb_group = "pha"
     if args.comets:
+        args.sbwobs = True
         config.sb_kind = "c"
         config.sb_group = None
 
@@ -383,7 +400,9 @@ def main():
     forced_objs = list()
     if args.force:
         forced_objs = args.force.split(",")
-
+    skipped_objs = list()
+    if args.skip:
+        skipped_objs = args.skip.split(",")
 
     edata_list = EphemDataList()
 
@@ -393,7 +412,10 @@ def main():
 
     # Objects from SBWOBS
     if args.sbwobs:
-        edata_list.extend( EphemDataList.from_sbwobs(local) )
+        customize_list = config.customize_list
+        get_lastobs    = config.get_lastobs
+        ic(customize_list, get_lastobs)
+        edata_list.extend( EphemDataList.from_sbwobs(local, customize_list, get_lastobs=get_lastobs) )
 
     # Objects from file / command line
     type = "-"
@@ -405,13 +427,12 @@ def main():
     if args.object:
         objects.extend(args.object)
     if objects:
-        edata_list = edata_list.extend_objects(objects)
+        edata_list.extend_objects(objects)
 
+    ic(edata_list, objects)
     if not edata_list:
-        error("no objects from file or command line")
+        error("no objects from query, file or command line")
     
-    ic(edata_list)
-
     # Clear astroquery cache
     if args.clear:
         MPC.clear_cache()    
@@ -430,8 +451,11 @@ def main():
     edata_list.add_exposure()
     ic(edata_list)
 
-    # Rebuild list: process only objects with ephemeris and exposure data
-    edata_list = EphemDataList([ edata for edata in edata_list if edata.ephem and edata.exposure ])
+    # Rebuild list: process only objects with ephemeris, exposure data and not skipped
+    edata: EphemData
+    verbose("skipped objects:", ", ".join(skipped_objs))
+    edata_list = EphemDataList([ edata for edata in edata_list 
+                                 if edata.ephem and edata.exposure and not edata.obj in skipped_objs ])
 
     # Process objects
     edata_list.add_ephem_times()
@@ -441,7 +465,7 @@ def main():
     #                                    "Motion", "PA", "Az", "Alt", "Moon_dist", "Moon_alt"])
     #     verbose(edata.exposure)
     #     verbose(edata.times)
-    verbose.print_lines(edata_list)
+    # verbose.print_lines(edata_list)
 
     edata_list.sort_by_time()
     verbose(f"sorted object sequence: {edata_list.objects_str()}")

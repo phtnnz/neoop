@@ -17,8 +17,10 @@
 # ChangeLog
 # Version 0.1 / 2026-06-22
 #       Query JPL SBWOBS and MPC dates of last observation
+# Version 0.2 / 2026-12-02
+#       New option --get-lastobs
 
-VERSION     = "0.1 / 2026-06-22"
+VERSION     = "0.2 / 2026-12-02"
 AUTHOR      = "Martin Junius"
 NAME        = "neo-sbwobs"
 DESCRIPTION = "Retrieve observable NEOs/comets from JPL/MPC"
@@ -58,6 +60,7 @@ def main():
     arg.add_argument("-l", "--location", help=f"coordinates, named location or MPC station code, default {config.code}")
     arg.add_argument("--dln", action="store_true", help=f"use DLN list (default: DLU)")
     arg.add_argument("--lastobs", action="store_true", help=f"use LastObs list (default: DLU)")
+    arg.add_argument("--get-lastobs", action="store_true", help=f"query MPC for last observation of objects")
 
 
     args = arg.parse_args()
@@ -98,7 +101,7 @@ def main():
     if args.lastobs:
         list_type = "LASTOBS"
 
-    edata_list = EphemDataList.from_sbwobs(local, list_type)
+    edata_list = EphemDataList.from_sbwobs(local, list_type, args.get_lastobs)
     verbose(f"objects ({len(edata_list)}): {edata_list.objects_str()}")
 
     if args.output:

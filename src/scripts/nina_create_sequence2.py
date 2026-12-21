@@ -532,7 +532,7 @@ class NINASequence(NINABase):
 
                 # Just output the target list
                 if Options.list_targets:
-                    print(f"{target:31s} {obj_type:5s} {coord.to_string('mpc1')} {mag:4.1f}")
+                    print(f"{target:33s}  {obj_type:5s}  {mag:4.1f} mag")
                     continue
 
                 message("------------------------------------------------------------------")

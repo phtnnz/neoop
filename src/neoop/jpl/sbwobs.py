@@ -242,7 +242,7 @@ def object_filter(key: str, edata: EphemData) -> bool:
 
 
 @classmethod
-def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU") -> EphemDataList:
+def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU", get_lastobs: bool=False) -> EphemDataList:
     # get sbwobs objects from JPL
     query = jpl_query_sbwobs(config.sbwobs_url, local)
     obj_edata1: EphemDataDict = jpl_parse_sbwobs(query)
@@ -251,30 +251,18 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
 
     if config.sb_kind == "c":
         # Comets
-        key: str
         edata: EphemData
-        for key, edata in obj_edata1.items():
-            edata = obj_edata1.get(key)
+        for edata in obj_edata1.values():
             edata.add_comet_prefix()
             edata.add_last_obs()
             ##FIXME: config
             sleep(0.25) # avoid rapid fire to MPC servers
 
         # Filter list
-        keys1_filtered = [ k for k in keys1 if object_filter(k, obj_edata1.get(k)) ]
-        keys_selected = sorted(keys1_filtered)
-
+        keys_selected = sorted( [ k for k in keys1 if object_filter(k, obj_edata1.get(k)) ] )
         # Build new dict
-        obj_edata = dict()
-        for k in keys_selected:
-            obj_edata[k] = obj_edata1.get(k)
+        obj_edata = EphemDataDict( { k: obj_edata1.get(k) for k in keys_selected } )
 
-        verbose("----------------------------------------------------------")
-        verbose("Type   Designation  Rise   Trans  Set     Vmag  Last Obs")
-        verbose("----------------------------------------------------------")
-        for key, edata in obj_edata.items():
-            verbose(edata)
-        verbose("----------------------------------------------------------")
     else:
         # Asteroids
         if list_type == "LASTOBS":
@@ -289,28 +277,32 @@ def edata_list_from_sbwobs(cls, local: LocalCircumstances, list_type: str="DLU")
         keys2 = obj_edata2.keys()
         verbose(f"{list_type} {obj_edata2}")
 
-        # Filter MPC list
-        keys2_filtered = [ k for k in keys2 if object_filter(k, obj_edata2.get(k)) ]
-
         # Intersection 1 & 2: observable objects also in MPC list
-        keys_selected = sorted(keys1 & keys2_filtered)
+        keys_selected = sorted(keys1 & keys2)
+
         # Build new dict
         obj_edata = EphemDataDict()
         for k in keys_selected:
             edata = obj_edata1.get(k)
             # Copy MPCDLxData from MPC data
             edata.dlx = obj_edata2.get(k).dlx
-            obj_edata[k] = edata
-        verbose(f"WOBS & {list_type} {obj_edata}")
+            if get_lastobs:
+                edata.add_last_obs()
+                edata.dlx.last_obs = edata.wobs.last_obs
+            if object_filter(k, edata):
+                obj_edata[k] = edata
+        verbose(f"WOBS & filtered {list_type} {obj_edata}")
 
-        verbose("------------------------------------------------------------")
-        verbose("Type   Designation Rise   Trans  Set     Vmag  U  Last Obs")
-        verbose("------------------------------------------------------------")
-        for key in keys_selected:
-            verbose(obj_edata.get(key))
-        verbose("------------------------------------------------------------")
+    verbose("-------------------------------------------------------------")
+    verbose("Type   Designation  Rise   Trans  Set     Vmag  U  Last Obs")
+    verbose("-------------------------------------------------------------")
+    for edata in obj_edata.values():
+        verbose(edata)
+    verbose("-------------------------------------------------------------")
 
     return EphemDataList.from_dict(obj_edata)
+
+
 
 # Monkey patching EphemDataList
 EphemDataList.from_sbwobs = edata_list_from_sbwobs
