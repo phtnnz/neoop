@@ -211,7 +211,7 @@ def parse_neocp_ephemerides(content: str) -> dict[str, list[str]]:
     neocp_text_eph = {}
 
     content_iter = iter(content.splitlines())
-    while (line := next(content_iter, None)) != None:
+    while (line := next(content_iter, None)) is not None:
         line = line.strip()
         # ic(line)
 
@@ -236,7 +236,7 @@ def parse_neocp_ephemerides(content: str) -> dict[str, list[str]]:
 
                 # Read lines until </pre>, ephemerides data starts with date
                 neocp_text_eph[neocp_id] = []
-                while (line := next(content_iter, None).strip()) != None:
+                while (line := next(content_iter, None).strip()) is not None:
                     m = re.match(r"</pre>", line)
                     if m:
                         ic(line)

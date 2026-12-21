@@ -269,7 +269,7 @@ class JSONConfig:
         cf = self.config
         for k in keys:
             cf = cf.get(k)
-            if cf == None:
+            if cf is None:
                 if self.warn_on_missing:
                     warning("not such key(s):", *keys)
                 if self.error_on_missing:

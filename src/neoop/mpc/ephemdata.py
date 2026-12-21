@@ -181,7 +181,7 @@ class EphemData:
                 self.sort_time = etimes.before
         else:
             # New sort order of neo-obs-planner
-            if etimes.alt_start != None:
+            if etimes.alt_start is not None:
                 self.sort_time = etimes.alt_start
 
 
@@ -256,12 +256,12 @@ class EphemData:
         obj = self.obj
         if not self.ephem:
             return
-        if self.motion != None and self.mag != None:
+        if self.motion is not None and self.mag is not None:
             self.exposure = Exposure.from_motion_mag(self.motion, self.mag)
             ic(self.obj, self.exposure)
         if not self.exposure:
             warning(f"exposure calculation for {obj} failed, too fast?")
-            if self.motion != None:
+            if self.motion is not None:
                 warning(f"motion={self.motion:.2f}, limit={Exposure.motion_limit():.2f}")
 
 

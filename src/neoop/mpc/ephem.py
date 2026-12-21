@@ -147,7 +147,7 @@ class Ephem:
             time = row[col_obstime]
             az   = row[col_az]
             # ic(time, az)
-            if not prev_az == None:
+            if prev_az is not None:
                 if is_east(prev_az) and is_west(az):     # South flip
                     return (prev_time, time)
                 if is_west(prev_az) and is_east(az):     # North flip
@@ -164,11 +164,11 @@ class Ephem:
         time_alt1 = None
 
         for row in self.table:
-            if time_alt0 == None and row[col_alt] >= alt:
+            if time_alt0 is None and row[col_alt] >= alt:
                 time_alt0 = row[col_obstime]
-            if time_alt0 != None and row[col_alt] >= alt:
+            if time_alt0 is not None and row[col_alt] >= alt:
                 time_alt1 = row[col_obstime]
-            if time_alt1 != None and row[col_alt] < alt:
+            if time_alt1 is not None and row[col_alt] < alt:
                 break
         
         return time_alt0, time_alt1

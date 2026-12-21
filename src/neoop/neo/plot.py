@@ -71,7 +71,7 @@ def edata_list_plot(self: EphemDataList, filename: str, local: LocalCircumstance
     edata: EphemData
     for edata in self:
         id = edata.obj
-        if edata.times.plan_start != None:
+        if edata.times.plan_start is not None:
             altaz = edata.ephem.to_altaz(id, local, col_obstime, col_alt, col_az)
             plot_altitude(altaz, observer, altaz.obstime, ax1, style_kwargs=dict(fmt="o"))
 
@@ -92,7 +92,7 @@ def edata_list_plot(self: EphemDataList, filename: str, local: LocalCircumstance
     # Traverse objects, only those with valid plan_start time
     for edata in self:
         id = edata.obj
-        if edata.times.plan_start != None:
+        if edata.times.plan_start is not None:
             altaz = edata.ephem.to_altaz(id, local, col_obstime, col_alt, col_az)
             plot_sky(altaz, observer, altaz.obstime, ax2)
 
