@@ -151,7 +151,8 @@ class EphemData:
     az: Angle = None            # planned Az
     moon_dist: Angle = None     # planned Moon distance
     moon_alt: Angle = None      # planned Moon altitude
-
+    pa: Angle = None            # position angle of motion
+    
     def __str__(self) -> str:
         wobs = self.wobs
         dlx = self.dlx
