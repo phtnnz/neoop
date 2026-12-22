@@ -20,12 +20,16 @@
 
 from icecream import ic
 
+from astropy.units       import Quantity, Magnitude
+
 from neoop.mpc.ephem import Ephem
-from neoop.mpc.ephemdata import EphemData
+from neoop.mpc.ephemdata import EphemData, WObsData
 from neoop.neo.local import LocalCircumstances
 
 ic.enable()
-obj = "C/2026 L1"
+# obj = "C/2026 L1"
+obj = "C/2026 B3"
+vmag = Magnitude(18.8)
 
 # Observer location and local circumstances
 local = LocalCircumstances.from_location("M49")
@@ -41,8 +45,12 @@ ic(eph)
 motion = eph["Motion"]
 ic(motion, motion[0])
 
-edata = EphemData("-", obj, sort_time=None, ephem=None, times=None, exposure=None, mag=None, motion=None)
+edata = EphemData("COMET", obj, sort_time=None, ephem=None, times=None, exposure=None, mag=None, motion=None)
+edata.wobs = WObsData(designation=obj, full_name="", rise_time="", transit_time="", set_time="",
+                      max_time_obs="", ra=None, dec=None, vmag=vmag, helio_range=None, topo_range=None,
+                      obj_obs_sun=None, obj_obs_moon=None, galatic_lat=None, type="COMET", last_obs=None)
 edata.add_ephem_mpc(local)
+edata.add_exposure()
 ic(edata)
 print(edata.ephem["Targetname", "Obstime", "RA", "DEC", "Mag", 
                   "Motion", "PA", "Az", "Alt", "Moon_dist", "Moon_alt"])
