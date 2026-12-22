@@ -91,4 +91,4 @@ def fmt_time(time: Time|None, add_tz: bool=False) -> str:
     str
         Formatted time
     """
-    return time.strftime(TIME_FORMAT_TZ if add_tz else TIME_FORMAT) if time != None else "-" * 19
+    return time.strftime(TIME_FORMAT_TZ if add_tz else TIME_FORMAT) if time is not None else "-" * 19

@@ -153,10 +153,10 @@ def obs_planner_1(edata_list: EphemDataList, local: LocalCircumstances) -> None:
             arc     = None
             notseen = None
 
-        s_score = f"{score:3d}" if score != None else "   "
-        s_nobs = f"{nobs:3d}" if nobs != None else "   "
-        s_arc = f"{arc:5.2f}" if arc != None else "       "
-        s_notseen = f"{notseen:4.1f}" if notseen != None else "      "
+        s_score   = f"{score:3d}"     if score   is not None else "   "
+        s_nobs    = f"{nobs:3d}"      if nobs    is not None else "   "
+        s_arc     = f"{arc:5.2f}"     if arc     is not None else "       "
+        s_notseen = f"{notseen:4.1f}" if notseen is not None else "      "
         message(f"{obj:12s} {type:5s} {s_score}  {mag}  {s_nobs}  {s_arc}  {s_notseen}  {fmt_time(start)} / {fmt_time(end)}   {edata.motion:5.1f}")
 
         # check overlap with previous object

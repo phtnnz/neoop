@@ -145,7 +145,7 @@ class Exposure:
         if mag == "":                                   # Empty mag
             return None
         exp1 = cls.single_exp(max_motion)               # Single exposure / s
-        if exp1 == None:                                # Object too fast
+        if exp1 is None:                                # Object too fast
             return None
 
         min_n_exp = config.min_n_exp

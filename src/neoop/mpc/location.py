@@ -127,28 +127,28 @@ def get_location(name: str) -> EarthLocation:
         loc = EarthLocation(lon=lon*u.degree, lat=lat*u.degree, height=height*u.m)
         verbose(f"location {lon=} {lat=} {height=}")
 
-    if loc == None:
+    if loc is None:
         try:
             loc = mpc_station_location(name)
         except (LookupError, ValueError):
             verbose(f"location {name} not an MPC station code")
             loc = None
 
-    if loc == None:
+    if loc is None:
         try:
             loc = EarthLocation.of_site(name)
         except errors.UnknownSiteException as e:
             verbose(f"location {name} not in astropy database")
             loc = None
 
-    if loc == None:
+    if loc is None:
         try:
             loc = EarthLocation.of_address(name)
         except name_resolve.NameResolveError as e:
             verbose(f"location {name} not a recognized address")
             loc = None
 
-    if loc == None:
+    if loc is None:
         error(f"named location {name} not found")
 
     return loc
