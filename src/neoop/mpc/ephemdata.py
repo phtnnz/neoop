@@ -152,7 +152,7 @@ class EphemData:
     moon_dist: Angle = None     # planned Moon distance
     moon_alt: Angle = None      # planned Moon altitude
     pa: Angle = None            # position angle of motion
-    
+
     def __str__(self) -> str:
         wobs = self.wobs
         dlx = self.dlx
@@ -162,7 +162,7 @@ class EphemData:
             return str(wobs)
 
 
-    def add_ephem_times(self, col_obstime: str="Obstime", col_alt: str="Alt", col_az: str="Az", use_old_sort: bool=False) -> Self:
+    def add_ephem_times(self, col_obstime: str="Obstime", col_alt: str="Alt", col_az: str="Az", use_old_sort: bool=False) -> None:
         eph = self.ephem
         # Ephemeris could be empty
         if len(eph) == 0:
@@ -326,24 +326,24 @@ class EphemDataList(list):
                 verbose.print_lines(edata.ephem["Targetname", "Obstime", "RA", "DEC", "Mag", 
                                                 "Motion", "PA", "Az", "Alt", "Moon_dist", "Moon_alt"])
 
-    def process(self, func: Callable, *args, **kwargs) -> Self:
+    def process(self, func: Callable, *args, **kwargs) -> None:
         for edata in self:
             func(edata, *args, **kwargs)
 
 
-    def add_ephem_mpc(self, local: LocalCircumstances) -> Self:
+    def add_ephem_mpc(self, local: LocalCircumstances) -> None:
         edata: EphemData
         for edata in self:
             edata.add_ephem_mpc(local)
 
 
-    def add_ephem_find_orb(self, local: LocalCircumstances) -> Self:
+    def add_ephem_find_orb(self, local: LocalCircumstances) -> None:
         edata: EphemData
         for edata in self:
             edata.add_ephem_find_orb(local)
 
 
-    def add_ephem_times(self, col_obstime: str="Obstime", col_alt: str="Alt", col_az: str="Az", use_old_sort: bool=False) -> Self:
+    def add_ephem_times(self, col_obstime: str="Obstime", col_alt: str="Alt", col_az: str="Az", use_old_sort: bool=False) -> None:
         edata: EphemData
         for edata in self:
             if edata.ephem:
@@ -352,7 +352,7 @@ class EphemDataList(list):
                 warning(f"no ephemeris for {edata.obj}")
 
 
-    def add_exposure(self) -> Self:
+    def add_exposure(self) -> None:
         edata: EphemData
         for edata in self:
             edata.add_exposure()
