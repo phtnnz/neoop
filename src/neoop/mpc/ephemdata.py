@@ -365,6 +365,7 @@ class EphemDataList(list):
 
         # Traverse objects, only those with valid plan_start time
         csv_row = None
+        edata: EphemData
         for edata in self:
             obj = edata.obj
             if edata.times.plan_start:
@@ -388,7 +389,10 @@ class EphemDataList(list):
                             "nobs": int(edata.neocp.nobs) if edata.neocp else "",
                             "arc": float(edata.neocp.arc.value) if edata.neocp else "",
                             "notseen": float(edata.neocp.notseen.value) if edata.neocp else "",
-                            "total": str(edata.exposure)
+                            "motion": edata.motion.value,
+                            "pa": edata.pa.value,
+                            "moon_dist": edata.moon_dist.value,
+                            "moon_alt": edata.moon_alt.value,
                             }
                 ic(csv_row)
                 csv_output(csv_row)
