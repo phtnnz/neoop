@@ -389,9 +389,9 @@ def edata_list_from_text_ephemerides(eph_text: dict[str, list[str]], local: Loca
             continue
         eph1 = Ephem.from_table(qt)
         mag = eph1.get_mag0()
-        motion = eph1.get_max_motion()
+        motion, pa = eph1.get_max_motion_and_pa()
 
-        edata = EphemData("-", obj, None, eph1, None, None, mag, motion)
+        edata = EphemData("-", obj, None, eph1, None, None, mag, motion=motion, pa=pa)
         edata_list.append(edata)
 
     return edata_list

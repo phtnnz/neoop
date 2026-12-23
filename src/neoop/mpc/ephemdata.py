@@ -207,7 +207,7 @@ class EphemData:
             warning(f"skipping empty ephemeris for {obj}")
             return
         mag = eph1.get_mag0()
-        motion = eph1.get_max_motion()
+        motion, pa = eph1.get_max_motion_and_pa()
 
         # If there's already a .wobs.vmag, use this value
         if self.wobs and self.wobs.vmag is not None:
@@ -220,6 +220,7 @@ class EphemData:
         self.ephem = eph1
         self.mag = mag
         self.motion = motion
+        self.pa = pa
 
 
 
@@ -241,7 +242,7 @@ class EphemData:
             warning(f"skipping empty ephemeris for {obj}")
             return
         mag = eph1.get_mag0()
-        motion = eph1.get_max_motion()
+        motion, pa = eph1.get_max_motion_and_pa()
 
         # Copy to EphemData
         if self.wobs:
@@ -250,6 +251,7 @@ class EphemData:
         self.ephem = eph1
         self.mag = mag
         self.motion = motion
+        self.pa = pa
 
 
 

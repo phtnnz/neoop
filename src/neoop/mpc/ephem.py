@@ -119,14 +119,14 @@ class Ephem:
         return self.table[column][0]
 
 
-    def get_max_motion(self, column: str="Motion") -> Quantity:
+    def get_max_motion_and_pa(self, col_motion: str="Motion", col_pa: str="PA") -> tuple[Quantity, Quantity]:
         max_m = -1 * u.arcsec / u.min
-        if "," in column:
+        if "," in col_motion:
             # Separate RA*cos(DEC), DEC motion columns
-            col1, col2 = column.split(",")
+            col1, col2 = col_motion.split(",")
         else:
             # Single column with proper motion
-            col1 = column
+            col1 = col_motion
             col2 = None
         for row in self.table:
             if col2:
@@ -135,8 +135,9 @@ class Ephem:
                 motion = row[col1]
             if motion > max_m:
                 max_m = motion
+                pa    = row[col_pa]
 
-        return max_m.to(u.arcsec / u.min)
+        return max_m.to(u.arcsec / u.min), pa
 
 
     def get_flip_times(self, col_obstime: str="Obstime", col_az: str="Az") -> tuple[Time, Time]:
